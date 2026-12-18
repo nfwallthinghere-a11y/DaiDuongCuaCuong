@@ -58,14 +58,9 @@ module.exports = async (req, res) => {
   const r = await L.callGas({
     action: 'append', sheet: 'DiemSo', header: L.SHEETS.DiemSo, rows: [row],
     dedupeKey: 'sc-' + th + '-' + (L.int(b.luc, 0, 9e15) || 0),
-    gioiHan: { sheet: 'DiemSo', cot: 'Tên Threads', giaTri: th, max: L.GIOI_HAN_LUOT },
     bust: 'top',
   }, 20000);
 
-  if (r.ok && r.boQua) {
-    return L.send(res, 200, { ok: false, error: 'het_luot',
-      daChoi: r.daChoi, conLuot: 0, gioiHan: L.GIOI_HAN_LUOT });
-  }
   if (!r.ok) return L.send(res, r.status || 502, { ok: false, error: r.error || 'gas_error' });
 
   const daChoi = Number.isFinite(r.daChoi) ? r.daChoi : null;

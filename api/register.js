@@ -43,8 +43,4 @@ module.exports = async (req, res) => {
   }
   /* Chưa nối được Sheet thì vẫn cho chơi — điểm sẽ thử lưu lại sau. */
   if (!r.ok) return L.send(res, 200, { ok: true, token, id, luu: false, error: r.error });
-
-  const daChoi = Number.isFinite(r.daChoi) ? r.daChoi : 0;
-  return L.send(res, 200, { ok: true, token, id, luu: true,
-    daChoi, conLuot: Math.max(0, L.GIOI_HAN_LUOT - daChoi), gioiHan: L.GIOI_HAN_LUOT });
 };

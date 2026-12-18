@@ -37,23 +37,32 @@ function doPost(e) {
       return a;
     });
 
+    /* Đếm lượt và ghi trong cùng một lock, nếu không hai máy gửi cùng lúc
+       có thể cùng thấy "còn lượt" rồi cùng ghi, thành ra vượt giới hạn. */
+    var g = p.gioiHan, daChoi = null, boQua = false;
     var lock = LockService.getScriptLock();
     lock.waitLock(25000);
     try {
-      if (!daTrung) {
+      if (g && g.sheet) {
+        daChoi = demLuot_(g.sheet, g.cot, g.giaTri);
+        if (g.max && daChoi >= g.max) boQua = true;
+      }
+      if (!boQua && !daTrung) {
         var sh = sheet_(p.sheet, p.header);
         sh.getRange(sh.getLastRow() + 1, 1, rows.length, width).setValues(rows);
+        if (daChoi !== null && p.sheet === g.sheet) daChoi++;
       }
     } finally {
       lock.releaseLock();
     }
 
-    if (daTrung) return out_({ ok: true, dup: true });
+    if (boQua) return out_({ ok: true, boQua: true, daChoi: daChoi });
+    if (daTrung) return out_({ ok: true, dup: true, daChoi: daChoi });
 
     if (p.dedupeKey) cache.put(p.dedupeKey, '1', 21600);        // 6 giờ
     if (p.bust === 'top') cache.remove('cbgt-top');            // bảng xếp hạng đổi
     if (p.sheet === 'Anh' && rows[0] && rows[0][2]) cache.remove('anh:' + chuanTen_(rows[0][2]));
-    return out_({ ok: true, n: rows.length });
+    return out_({ ok: true, n: rows.length, daChoi: daChoi });
   } catch (err) {
     return out_({ ok: false, error: String((err && err.message) || err).slice(0, 200) });
   }
@@ -146,7 +155,7 @@ function chuanTen_(v) {
   return String(v == null ? '' : v).trim().toLowerCase().replace(/^@+/, '');
 }
 
-/* Thống kê số lượt theo tài khoản Threads khi có yêu cầu riêng. */
+/* Đếm số dòng của một số điện thoại trong một tab — dùng để giới hạn số lượt chơi. */
 function demLuot_(sheet, cot, giaTri) {
   var g = chuanTen_(giaTri);
   if (!g) return 0;

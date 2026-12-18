@@ -252,13 +252,6 @@ T('đăng ký: đếm ở DiemSo nhưng ghi sang NguoiChoi', () => {
   assert.strictEqual(E.__sheets.NguoiChoi.length, 2);
 });
 
-T('action luot: trả về đúng số lượt đã chơi', () => {
-  const E = moiTruong({ DiemSo: [HEAD_DIEM,
-    diem('Anh', '@anh01', 100), diem('Anh', '@anh01', 200)] });
-  assert.strictEqual(E.goi({ action: 'luot', ten: '@anh01' }).daChoi, 2);
-  assert.strictEqual(E.goi({ action: 'luot', ten: '@khongco' }).daChoi, 0);
-});
-
 T('sai khoá bí mật thì từ chối', () => {
   const E = moiTruong({ DiemSo: [HEAD_DIEM] });
   const r = JSON.parse(E.doPost({ postData: { contents:

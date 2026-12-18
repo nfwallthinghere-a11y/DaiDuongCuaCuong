@@ -209,8 +209,7 @@
         vẫn còn một cơ hội: <b>bắn trúng quả bom đang rơi là gỡ được</b>, thêm 50 điểm.
         Bom rơi chệch ra ngoài tàu thì chỉ tõm xuống biển, không mất gì.</p></div>
    <div class="card wide"><h3><span class="dot" style="background:#22232c"></span>Chim đen — đừng bắn</h3>
-     <p><b>Phút đầu chưa có chim đen</b> để bạn quen tay. Từ phút thứ hai nó bắt đầu xuất hiện
-        và mỗi lúc một dày. Nó bay thẳng ngang, không hề lao xuống cướp táo, nên để yên là
+     <p><b>Nó bay thẳng ngang, không hề lao xuống cướp táo, nên để yên là
         vô hại — nhưng <b>bắn trúng là mất 100 điểm và mất combo</b>.<br>
         <b>Nhìn màu, đừng nhìn đường bay:</b> chim đen và chim mang bom đều bay ngang như
         nhau. <b>Thân đen thì tha, thân trắng ôm bom thì bắn.</b><br>
@@ -267,19 +266,6 @@
    ======================================================================= */
 'use strict';
 var API='/api', OFFLINE=false, ME=null, LB=[];
-/* Mỗi tài khoản Threads chơi tối đa 3 lượt. Con số này chỉ để hiển thị —
-   quyết định cuối cùng luôn do máy chủ đếm trong Google Sheet. */
-var GIOI_HAN=170593;
-function demLuotLocal(th){
-  var all=lsGet('cbgt.scores',[]),k=0;
-  for(var i=0;i<all.length;i++)if(all[i].threads===th)k++;
-  return k;
-}
-function conLuot(){return ME&&typeof ME.conLuot==='number'?ME.conLuot:null;}
-var $=function(s){return document.querySelector(s);};
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function num(n){return Number(n||0).toLocaleString('vi-VN');}
 
 /* ---------- lưu trong máy (dự phòng) ---------- */
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
@@ -435,38 +421,10 @@ function formPanel(){
     $('#eOk').classList.toggle('on',!ok); if(!ok)bad=true;
     if(bad)return;
     var btn=$('#bGo');btn.disabled=true;btn.textContent='Đang kiểm tra…';
-    ME={ten:ten,threads:th,token:null,id:null,conLuot:null};
+    ME={ten:ten,threads:th,token:null,id:null};
     lsSet('cbgt.me',{ten:ten,threads:th});
     function go(){closeSheet();startGame();}
-    function hetLuot(daChoi){
-      btn.disabled=false;btn.textContent='Bắt đầu chơi';
-      $('#regMsg').className='saving bad';
-      $('#regMsg').textContent='Tài khoản @'+th+' đã chơi đủ '+(daChoi||GIOI_HAN)+'/'+GIOI_HAN+
-        ' lượt rồi. Mỗi tài khoản chỉ được '+GIOI_HAN+' lượt — nhường sân cho người khác nhé!';
-    }
-    if(OFFLINE){
-      var da=demLuotLocal(th);
-      if(da>=GIOI_HAN)return hetLuot(da);
-      ME.id='local-'+th;ME.conLuot=GIOI_HAN-da;
-      go();return;
-    }
-    call('/register',{ten:ten,threads:th,dongY:true}).then(function(j){
-      if(j&&j.error==='het_luot')return hetLuot(j.daChoi);
-      if(j&&j.token)ME.token=j.token;
-      if(j&&j.id)ME.id=j.id;
-      if(j&&typeof j.conLuot==='number')ME.conLuot=j.conLuot;
-      go();
-    }).catch(function(){
-      OFFLINE=true;
-      var da2=demLuotLocal(th);
-      if(da2>=GIOI_HAN)return hetLuot(da2);
-      ME.id='local-'+th;ME.conLuot=GIOI_HAN-da2;
-      $('#regMsg').className='saving';
-      $('#regMsg').textContent='Chưa nối được máy chủ — điểm sẽ lưu tạm trên máy này.';
-      setTimeout(go,900);
-    });
-  };
-}
+   
 
 /* ---------- panel tạm dừng ---------- */
 function pausePanel(){
@@ -509,13 +467,8 @@ function overPanel(reason){
    Gọi lại sau khi máy chủ trả về số lượt thật, nên con số luôn đúng. */
 function veBox(){
   var box=$('#laiBox'); if(!box)return;
-  var con=conLuot(), h='';
-  if(con===null||con>0){
-    h+='<button class="cta" id="oAgain" style="margin-top:14px">Chơi lại'+
-       (con!==null?' · còn '+con+'/'+GIOI_HAN+' lượt':'')+'</button>';
-  }else{
-    h+='<div class="topnote" style="margin-top:14px">Tài khoản này đã dùng hết '+GIOI_HAN+
-       ' lượt. Cảm ơn bạn đã chơi — mời bạn xem bảng xếp hạng!</div>';
+ {
+    h+='<button class="cta" id="oAgain" style="margin-top:14px">Chơi lại</button>';
   }
   h+='<button class="cta sec" id="oHome" style="margin-top:10px">Về trang chủ &amp; xem BXH</button>';
   box.innerHTML=h;
@@ -540,8 +493,6 @@ function saveRun(reason){
     if(j&&typeof j.conLuot==='number'&&ME)ME.conLuot=j.conLuot;
     if(j&&j.ok){box.className='saving ok';
       box.textContent='Đã lưu điểm vào bảng xếp hạng.';}
-    else if(j&&j.error==='het_luot'){box.className='saving bad';
-      box.textContent='Tài khoản này đã dùng hết '+GIOI_HAN+' lượt nên lượt vừa rồi không được tính.';}
     else{box.className='saving bad';
       box.textContent='Máy chủ chưa nhận được điểm'+(j&&j.error?' ('+esc(j.error)+')':'')+'. Điểm vẫn lưu trên máy.';}
     veBox();afterSaved();

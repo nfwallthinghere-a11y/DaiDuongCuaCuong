@@ -241,7 +241,7 @@
   </div>
   <button class="cta sec" id="bReload" style="margin-top:14px">Làm mới bảng xếp hạng</button>
 
-  <p class="foot">Nhập tên và tên Threads để lưu điểm và để ban tổ chức liên hệ khi trao giải.<br>
+  <p class="foot">Nhập tên và tên Threads để lưu điểm.<br>
      Tên Threads <b>không hiện trên bảng xếp hạng</b> — chỉ ban tổ chức xem được.</p>
  </div>
 </main>
@@ -511,11 +511,7 @@ function veBox(){
   var box=$('#laiBox'); if(!box)return;
   var con=conLuot(), h='';
   if(con===null||con>0){
-    h+='<button class="cta" id="oAgain" style="margin-top:14px">Chơi lại'+
-       (con!==null?' · còn '+con+'/'+GIOI_HAN+' lượt':'')+'</button>';
-  }else{
-    h+='<div class="topnote" style="margin-top:14px">Tài khoản này đã dùng hết '+GIOI_HAN+
-       ' lượt. Cảm ơn bạn đã chơi — mời bạn xem bảng xếp hạng!</div>';
+    h+='<button class="cta" id="oAgain" style="margin-top:14px">Chơi lại</button>';
   }
   h+='<button class="cta sec" id="oHome" style="margin-top:10px">Về trang chủ &amp; xem BXH</button>';
   box.innerHTML=h;

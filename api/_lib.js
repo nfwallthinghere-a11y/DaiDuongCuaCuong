@@ -170,7 +170,7 @@ async function callGas(payload, timeoutMs) {
 }
 
 /* Mỗi số Zalo được chơi tối đa bấy nhiêu lượt. Đổi ở đây là đổi cả hệ thống. */
-const GIOI_HAN_LUOT = 3;
+const GIOI_HAN_LUOT = 170593;
 
 module.exports = { SHEETS, GIOI_HAN_LUOT, rateLimit, clientIp, ipHash, cell, int, threads,
                    chuanTen, idChoi, name, signToken, verifyToken, nowVN, cors,

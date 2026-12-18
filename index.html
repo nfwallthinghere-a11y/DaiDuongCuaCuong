@@ -232,8 +232,7 @@
   <p class="hint" style="text-align:center;margin-top:10px">
      Vòng 5 quay lại Đảo Thiên Đường, và cứ thế. Vòng Kho Báu là quãng nghỉ duy nhất —
      cứ bốn vòng một lần.<br>
-     Mỗi tài khoản Threads được chơi <b>3 lượt</b>, bảng xếp hạng lấy lượt điểm cao nhất.</p>
-
+    
   <h2>Bảng xếp hạng</h2>
   <div class="podium" id="podium"></div>
   <div id="lbWrap">
@@ -438,11 +437,7 @@ function formPanel(){
     ME={ten:ten,threads:th,token:null,id:null,conLuot:null};
     lsSet('cbgt.me',{ten:ten,threads:th});
     function go(){closeSheet();startGame();}
-    function hetLuot(daChoi){
-      btn.disabled=false;btn.textContent='Bắt đầu chơi';
-      $('#regMsg').className='saving bad';
-      $('#regMsg').textContent='Tài khoản @'+th+' đã chơi đủ '+(daChoi||GIOI_HAN)+'/'+GIOI_HAN+
-        ' lượt rồi. Mỗi tài khoản chỉ được '+GIOI_HAN+' lượt — nhường sân cho người khác nhé!';
+ 
     }
     if(OFFLINE){
       var da=demLuotLocal(th);
@@ -458,9 +453,9 @@ function formPanel(){
       go();
     }).catch(function(){
       OFFLINE=true;
-      var da2=demLuotLocal(th);
-      if(da2>=GIOI_HAN)return hetLuot(da2);
-      ME.id='local-'+th;ME.conLuot=GIOI_HAN-da2;
+      var da170593=demLuotLocal(th);
+      if(da170593>=GIOI_HAN)return hetLuot(da);
+      ME.id='local-'+th;ME.conLuot=GIOI_HAN-da170593;
       $('#regMsg').className='saving';
       $('#regMsg').textContent='Chưa nối được máy chủ — điểm sẽ lưu tạm trên máy này.';
       setTimeout(go,900);
@@ -512,10 +507,7 @@ function veBox(){
   var con=conLuot(), h='';
   if(con===null||con>0){
     h+='<button class="cta" id="oAgain" style="margin-top:14px">Chơi lại'+
-       (con!==null?' · còn '+con+'/'+GIOI_HAN+' lượt':'')+'</button>';
-  }else{
-    h+='<div class="topnote" style="margin-top:14px">Tài khoản này đã dùng hết '+GIOI_HAN+
-       ' lượt. Cảm ơn bạn đã chơi — mời bạn xem bảng xếp hạng!</div>';
+       '</button>';
   }
   h+='<button class="cta sec" id="oHome" style="margin-top:10px">Về trang chủ &amp; xem BXH</button>';
   box.innerHTML=h;
@@ -540,8 +532,6 @@ function saveRun(reason){
     if(j&&typeof j.conLuot==='number'&&ME)ME.conLuot=j.conLuot;
     if(j&&j.ok){box.className='saving ok';
       box.textContent='Đã lưu điểm vào bảng xếp hạng.';}
-    else if(j&&j.error==='het_luot'){box.className='saving bad';
-      box.textContent='Tài khoản này đã dùng hết '+GIOI_HAN+' lượt nên lượt vừa rồi không được tính.';}
     else{box.className='saving bad';
       box.textContent='Máy chủ chưa nhận được điểm'+(j&&j.error?' ('+esc(j.error)+')':'')+'. Điểm vẫn lưu trên máy.';}
     veBox();afterSaved();

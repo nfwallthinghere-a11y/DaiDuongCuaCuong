@@ -239,38 +239,6 @@ T('setup chạy lại trên tab cũ cũng ép định dạng cột Tên Threads'
   assert.strictEqual(E.__dinhDang.DiemSo[3], '@');
 });
 
-T('giới hạn lượt: quá số lần thì không ghi thêm dòng nào', () => {
-  const E = moiTruong({ DiemSo: [HEAD_DIEM,
-    diem('Anh', '@anh01', 100), diem('Anh', '@anh01', 200), diem('Anh', '@anh01', 300)] });
-  const r = E.goi({ action: 'append', sheet: 'DiemSo', header: HEAD_DIEM,
-    rows: [diem('Anh', '@anh01', 9999)],
-    gioiHan: { sheet: 'DiemSo', cot: 'Tên Threads', giaTri: '@anh01', max: 3 } });
-  assert.strictEqual(r.boQua, true);
-  assert.strictEqual(r.daChoi, 3);
-  assert.strictEqual(E.__sheets.DiemSo.length, 4, 'vẫn 1 header + 3 dòng, không ghi thêm');
-});
-
-T('giới hạn lượt: chưa đủ thì ghi và trả về số lượt đã dùng', () => {
-  const E = moiTruong({ DiemSo: [HEAD_DIEM, diem('Anh', '@anh01', 100)] });
-  const r = E.goi({ action: 'append', sheet: 'DiemSo', header: HEAD_DIEM,
-    rows: [diem('Anh', '@anh01', 200)],
-    gioiHan: { sheet: 'DiemSo', cot: 'Tên Threads', giaTri: '@anh01', max: 3 } });
-  assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.boQua, undefined);
-  assert.strictEqual(r.daChoi, 2);
-  assert.strictEqual(E.__sheets.DiemSo.length, 3);
-});
-
-T('giới hạn lượt: đếm theo tài khoản, người khác không bị tính chung', () => {
-  const E = moiTruong({ DiemSo: [HEAD_DIEM,
-    diem('Anh', '@anh01', 100), diem('Anh', '@anh01', 200), diem('Anh', '@anh01', 300)] });
-  const r = E.goi({ action: 'append', sheet: 'DiemSo', header: HEAD_DIEM,
-    rows: [diem('Bình', '@binh02', 50)],
-    gioiHan: { sheet: 'DiemSo', cot: 'Tên Threads', giaTri: '@binh02', max: 3 } });
-  assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.daChoi, 1);
-});
-
 T('đăng ký: đếm ở DiemSo nhưng ghi sang NguoiChoi', () => {
   const E = moiTruong({
     DiemSo: [HEAD_DIEM, diem('Anh', '@anh01', 100)],

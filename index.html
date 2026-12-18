@@ -398,8 +398,7 @@ function formPanel(){
   var m=lsGet('cbgt.me',null);
   openSheet(
    '<h2>Vào game</h2>'+
-   '<p class="sub">Nhập tên và tài khoản Threads của bạn. Ban tổ chức nhắn qua Threads'+
-   ' khi bạn vào bảng xếp hạng. Mỗi tài khoản được chơi 3 lượt.</p>'+
+   '<p class="sub">Nhập tên và tài khoản Threads của bạn.</p>'+
    '<form id="reg" novalidate>'+
      '<label for="fTen">Họ tên <span class="req">*</span></label>'+
      '<input id="fTen" type="text" maxlength="40" autocomplete="name"'+
@@ -437,21 +436,7 @@ function formPanel(){
     ME={ten:ten,threads:th,token:null,id:null,conLuot:null};
     lsSet('cbgt.me',{ten:ten,threads:th});
     function go(){closeSheet();startGame();}
- 
-    }
-    if(OFFLINE){
-      var da=demLuotLocal(th);
-      if(da>=GIOI_HAN)return hetLuot(da);
-      ME.id='local-'+th;ME.conLuot=GIOI_HAN-da;
-      go();return;
-    }
-    call('/register',{ten:ten,threads:th,dongY:true}).then(function(j){
-      if(j&&j.error==='het_luot')return hetLuot(j.daChoi);
-      if(j&&j.token)ME.token=j.token;
-      if(j&&j.id)ME.id=j.id;
-      if(j&&typeof j.conLuot==='number')ME.conLuot=j.conLuot;
-      go();
-    }).catch(function(){
+   
       OFFLINE=true;
       var da170593=demLuotLocal(th);
       if(da170593>=GIOI_HAN)return hetLuot(da);
@@ -504,8 +489,6 @@ function overPanel(reason){
    Gọi lại sau khi máy chủ trả về số lượt thật, nên con số luôn đúng. */
 function veBox(){
   var box=$('#laiBox'); if(!box)return;
-  var con=conLuot(), h='';
-  if(con===null||con>0){
     h+='<button class="cta" id="oAgain" style="margin-top:14px">Chơi lại'+
        '</button>';
   }

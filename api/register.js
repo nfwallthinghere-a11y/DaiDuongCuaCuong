@@ -31,15 +31,9 @@ module.exports = async (req, res) => {
   const r = await L.callGas({
     action: 'append', sheet: 'NguoiChoi', header: L.SHEETS.NguoiChoi, rows: [row],
     dedupeKey: 'reg-' + th + '-' + L.nowVN().slice(0, 13),
-    gioiHan: { sheet: 'DiemSo', cot: 'Tên Threads', giaTri: th, max: L.GIOI_HAN_LUOT },
-  }, 20000);
 
   const token = L.signToken(ten, th);
   const id = L.idChoi(th);
-
-  if (r.ok && r.boQua) {
-    return L.send(res, 200, { ok: false, error: 'het_luot',
-      daChoi: r.daChoi, gioiHan: L.GIOI_HAN_LUOT });
   }
   /* Chưa nối được Sheet thì vẫn cho chơi — điểm sẽ thử lưu lại sau. */
   if (!r.ok) return L.send(res, 200, { ok: true, token, id, luu: false, error: r.error });

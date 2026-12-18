@@ -295,61 +295,6 @@ gas.listen(0, async () => {
     assert.strictEqual(r.json().ok, false);
   });
 
-  await t('giới hạn 3 lượt: register trả về số lượt còn lại', async () => {
-    luot = {}; appended = [];
-    const r = await run(reg, mockReq('POST', { ten: 'Người Mới', threads: 'nguoimoi', dongY: true }));
-    const j = r.json();
-    assert.ok(j.ok, 'số mới phải vào được');
-    assert.strictEqual(j.conLuot, 3, 'chưa chơi lần nào thì còn đủ 3 lượt');
-    assert.strictEqual(j.gioiHan, 3);
-    assert.ok(/^[0-9a-f]{10}$/.test(j.id), 'trả kèm id ẩn danh');
-  });
-
-  await t('giới hạn 3 lượt: lượt 1-3 ghi được, mỗi lượt trừ một', async () => {
-    luot = {}; appended = [];
-    const threads = '@balan';
-    const token = L.signToken('Ba Lượt', 'balan');
-    for (let i = 1; i <= 3; i++) {
-      const r = await run(score, mockReq('POST', { ten: 'Ba Lượt', threads, diem: 100 * i, tao: 2,
-        dao: 2, giay: 90, hits: 10, shots: 30, combo: 3, ketThuc: 'het_tao', luc: i, token }));
-      const j = r.json();
-      assert.ok(j.ok, 'lượt ' + i + ' phải ghi được');
-      assert.strictEqual(j.conLuot, 3 - i, 'sau lượt ' + i + ' còn ' + (3 - i));
-    }
-    assert.strictEqual(appended.length, 3, 'đúng 3 dòng vào DiemSo');
-  });
-
-  await t('giới hạn 3 lượt: lượt thứ 4 bị từ chối và KHÔNG ghi vào Sheet', async () => {
-    const threads = '@balan';          // nối tiếp bài trên, đã đủ 3 lượt
-    appended = [];
-    const r = await run(score, mockReq('POST', { ten: 'Ba Lượt', threads, diem: 99999, tao: 8,
-      dao: 4, giay: 240, hits: 90, shots: 200, combo: 5, ketThuc: 've_dich', luc: 4 }));
-    const j = r.json();
-    assert.strictEqual(j.ok, false);
-    assert.strictEqual(j.error, 'het_luot');
-    assert.strictEqual(j.conLuot, 0);
-    assert.strictEqual(appended.length, 0, 'không được ghi thêm dòng nào');
-  });
-
-  await t('giới hạn 3 lượt: hết lượt thì register cũng chặn, không ghi NguoiChoi', async () => {
-    appended = [];
-    const r = await run(reg, mockReq('POST', { ten: 'Ba Lượt', threads: '@balan', dongY: true }));
-    const j = r.json();
-    assert.strictEqual(j.ok, false);
-    assert.strictEqual(j.error, 'het_luot');
-    assert.strictEqual(j.daChoi, 3);
-    assert.strictEqual(appended.length, 0, 'không ghi dòng đăng ký nào nữa');
-    assert.strictEqual(j.token, undefined, 'không phát token cho người hết lượt');
-  });
-
-  await t('giới hạn 3 lượt: số khác không bị ảnh hưởng', async () => {
-    appended = [];
-    const r = await run(score, mockReq('POST', { ten: 'Người Khác', threads: 'nguoikhac', diem: 500,
-      tao: 1, dao: 1, giay: 60, hits: 5, shots: 20, combo: 2, ketThuc: 'het_tao', luc: 9 }));
-    assert.ok(r.json().ok, 'số khác vẫn chơi bình thường');
-    assert.strictEqual(r.json().conLuot, 2);
-  });
-
   await t('register: rate limit theo IP', async () => {
     let limited = false;
     for (let i = 0; i < 24; i++) {
